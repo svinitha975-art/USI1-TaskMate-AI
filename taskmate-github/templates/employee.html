@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Employee dashboard</h1>
+<div class="grid">
+  <section>
+    <h2>My tasks</h2>
+    {% for t in tasks %}
+    <article class="card task">
+      <h3>#{{ t.id }} {{ t.title }}</h3>
+      <p>{{ t.details }}</p>
+      <p>Due {{ t.deadline }} <span class="badge {{ t.status }}">{{ t.status }}</span>
+        {% if t.status == 'Pending' and t.deadline < today %}<span class="badge late">Overdue</span>{% endif %}</p>
+      <form method="post" action="{{ url_for('update_status', task_id=t.id) }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        {% if t.status == 'Pending' %}
+        <button name="status" value="Completed">Mark completed</button>
+        {% else %}
+        <button name="status" value="Pending">Mark pending</button>
+        {% endif %}
+      </form>
+    </article>
+    {% else %}<p>No tasks assigned yet.</p>
+    {% endfor %}
+  </section>
+  <section class="card chat" id="chat">
+    <h2>Ask TaskMate</h2>
+    <!-- newest first in the code; CSS flips it so the newest sits at the bottom -->
+    <div class="messages">
+      {% for c in chats %}<div class="msg {{ c.sender }}">{{ c.message }}</div>
+      {% else %}<div class="msg bot">Hi! Try "pending tasks" or "next deadline".</div>
+      {% endfor %}
+    </div>
+    <form method="post" action="{{ url_for('chat') }}" class="row">
+      <input type="hidden" name="token" value="{{ token }}">
+      <input name="message" placeholder="Ask about your tasks" maxlength="200" required aria-label="Message">
+      <button>Send</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

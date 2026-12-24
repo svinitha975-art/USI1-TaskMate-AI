@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Manager dashboard</h1>
+<p>{{ tasks|length }} tasks, {{ tasks|selectattr('status','equalto','Pending')|list|length }} pending</p>
+<div class="grid">
+  <section class="card">
+    <h2>Assign a task</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="token" value="{{ token }}">
+      <label>Title <input name="title" maxlength="100" required></label>
+      <label>Details <textarea name="details" rows="3"></textarea></label>
+      <label>Employee
+        <select name="employee_id" required>
+          {% for e in employees %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Deadline <input type="date" name="deadline" min="{{ today }}" required></label>
+      <button>Assign task</button>
+    </form>
+  </section>
+  <section class="card scroll">
+    <h2>All tasks</h2>
+    <table>
+      <tr><th>Task</th><th>Employee</th><th>Deadline</th><th>Status</th></tr>
+      {% for t in tasks %}
+      <tr>
+        <td>{{ t.title }}</td><td>{{ t.employee }}</td><td>{{ t.deadline }}</td>
+        <td><span class="badge {{ t.status }}">{{ t.status }}</span>
+          {% if t.status == 'Pending' and t.deadline < today %}<span class="badge late">Overdue</span>{% endif %}</td>
+      </tr>
+      {% else %}<tr><td colspan="4">No tasks yet. Assign the first one.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f3f6f8; color: #17252f; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+         padding: 12px 24px; background: #12343b; color: white; }
+main { max-width: 1100px; margin: auto; padding: 20px; }
+h2, h3 { margin-top: 0; }
+.card { background: white; border: 1px solid #d8e1e6; border-radius: 10px; padding: 18px; }
+.login { max-width: 360px; margin: 40px auto; }
+.grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; align-items: start; }
+.stack, .stack label { display: flex; flex-direction: column; gap: 6px; }
+.stack { gap: 14px; }
+input, select, textarea, button { font: inherit; padding: 9px 12px; border-radius: 6px; border: 1px solid #b8c6ce; }
+button { background: #0f766e; color: white; border: 0; cursor: pointer; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px; border-bottom: 1px solid #e3eaee; }
+.badge { padding: 2px 9px; border-radius: 20px; font-size: 13px; }
+.Pending { background: #fff0c2; }
+.Completed { background: #d3f2df; }
+.late { background: #ffd9d6; }
+.note { background: #e0effa; padding: 10px 14px; border-radius: 6px; }
+.task { margin-bottom: 12px; }
+.chat { display: flex; flex-direction: column; height: 70vh; }
+.messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column-reverse; gap: 10px; }
+/* reversed list: within one exchange the bot reply is newest, so it shows below the question */
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.bot { align-self: flex-start; background: #edf2f4; }
+.user { align-self: flex-end; background: #0f766e; color: white; }
+.row { display: flex; gap: 8px; margin-top: 12px; }
+.row input[name="message"] { flex: 1; min-width: 0; }
+@media (max-width: 750px) { .grid { grid-template-columns: 1fr; } }

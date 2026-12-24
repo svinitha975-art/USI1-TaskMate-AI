@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card login">
+  <h1>{{ role|title }} login</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Username <input name="username" required></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button>Log in</button>
+  </form>
+  {% set other = 'manager' if role == 'employee' else 'employee' %}
+  <p><a href="{{ url_for('login', role=other) }}">Go to {{ other }} login</a></p>
+</section>
+{% endblock %}
