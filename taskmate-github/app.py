@@ -1,8 +1,8 @@
 import json, os, secrets, sqlite3
 import urllib.error, urllib.request
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from functools import wraps
-from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
@@ -131,6 +131,43 @@ def manager():
         JOIN users ON users.id = tasks.employee_id ORDER BY deadline""").fetchall()
     return render_template("manager.html", employees=employees, tasks=tasks,
                            today=date.today().isoformat())
+
+
+# ---------- Voice task assignment ----------
+@app.route("/voice-task", methods=["POST"])
+@login_required("manager")
+def voice_task():
+    """Turns the manager's spoken sentence into form values. It saves nothing."""
+    text = request.form.get("text", "").strip()[:500]
+    key = os.environ.get("GEMINI_API_KEY")
+    if not text or not key:
+        return jsonify(error="Speak or type the task first." if key else "API key is missing."), 400
+    employees = [dict(e) for e in get_db().execute("SELECT id,name FROM users WHERE role='employee'")]
+    now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+    prompt = f"""Read a manager's instruction (Tamil, Tanglish or English) and return JSON with
+"title" (short, in English), "details" (in English), "employee_id" and "deadline" (YYYY-MM-DD).
+Employees: {json.dumps(employees, ensure_ascii=False)}
+Today is {now:%Y-%m-%d (%A)}. Tamil "naalaikku" means tomorrow.
+If the employee or the deadline is not clearly said, use null. Never guess."""
+    body = {"system_instruction": {"parts": [{"text": prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": text}]}],
+            "generationConfig": {"responseMimeType": "application/json"}}
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:
+            parts = json.load(response)["candidates"][0]["content"]["parts"]
+        data = json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))
+        emp = next((e["id"] for e in employees if str(e["id"]) == str(data.get("employee_id"))), None)
+        return jsonify(title=str(data.get("title") or "")[:100], details=str(data.get("details") or ""),
+                       employee_id=emp, deadline=str(data.get("deadline") or ""))
+    except urllib.error.HTTPError as e:
+        return jsonify(error=f"AI error {e.code}. Wait a minute and try again."), 502
+    except (OSError, ValueError, KeyError, IndexError, AttributeError):
+        return jsonify(error="Could not understand. Please try again."), 502
 
 
 # ---------- Employee ----------
