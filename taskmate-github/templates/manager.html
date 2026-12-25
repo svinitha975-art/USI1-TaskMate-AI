@@ -5,7 +5,17 @@
 <div class="grid">
   <section class="card">
     <h2>Assign a task</h2>
-    <form method="post" class="stack">
+    <div class="stack" style="margin-bottom:14px">
+      <select id="lang" aria-label="Voice language">
+        <option value="en-IN">English / Tanglish</option>
+        <option value="ta-IN">தமிழ்</option>
+      </select>
+      <button type="button" id="mic">🎤 Speak</button>
+      <textarea id="said" rows="2" placeholder="Example: Priya-kku naalaikulla sales report ready panna sollu"></textarea>
+      <button type="button" id="fill">✨ Fill the form with AI</button>
+      <small id="msg" role="status"></small>
+    </div>
+    <form method="post" class="stack" id="task-form">
       <input type="hidden" name="token" value="{{ token }}">
       <label>Title <input name="title" maxlength="100" required></label>
       <label>Details <textarea name="details" rows="3"></textarea></label>
@@ -33,4 +43,40 @@
     </table>
   </section>
 </div>
+<script>
+  const el = id => document.getElementById(id);
+  const form = el("task-form");
+
+  // Voice to text (works in Chrome)
+  el("mic").onclick = function () {
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Speech) { el("msg").textContent = "Voice needs Chrome. You can type instead."; return; }
+    const voice = new Speech();
+    voice.lang = el("lang").value;
+    voice.onresult = e => { el("said").value = e.results[0][0].transcript; el("fill").click(); };
+    voice.onerror = e => { el("msg").textContent = "Mic problem: " + e.error; };
+    el("msg").textContent = "Listening... speak now";
+    voice.start();
+  };
+
+  // Text to form values (AI). The manager checks them and presses Assign task.
+  el("fill").onclick = async function () {
+    el("msg").textContent = "Thinking...";
+    const data = new FormData();
+    data.append("token", form.elements.token.value);
+    data.append("text", el("said").value);
+    try {
+      const res = await fetch("{{ url_for('voice_task') }}", { method: "POST", body: data });
+      const task = await res.json();
+      if (task.error) { el("msg").textContent = task.error; return; }
+      form.elements.title.value = task.title;
+      form.elements.details.value = task.details;
+      form.elements.employee_id.value = task.employee_id || "";
+      form.elements.deadline.value = task.deadline;
+      el("msg").textContent = "Check the form, then press Assign task.";
+    } catch (err) {
+      el("msg").textContent = "Something went wrong. Try again.";
+    }
+  };
+</script>
 {% endblock %}
