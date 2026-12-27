@@ -79,7 +79,7 @@ def login_required(role):
 # ---------- Login / Logout ----------
 @app.route("/")
 def home():
-    return redirect(url_for("login", role="employee"))
+    return render_template("home.html")
 
 
 @app.route("/login/<role>", methods=["GET", "POST"])
@@ -148,7 +148,7 @@ def voice_task():
 "title" (short, in English), "details" (in English), "employee_id" and "deadline" (YYYY-MM-DD).
 Employees: {json.dumps(employees, ensure_ascii=False)}
 Today is {now:%Y-%m-%d (%A)}. Tamil "naalaikku" means tomorrow.
-If the employee or the deadline is not clearly said, use null. Never guess."""
+If the employee or the deadline is not clearly said, use null. Never guess.The text comes from voice typing, so spellings may be wrong. Match similar sounding employee names."""
     body = {"system_instruction": {"parts": [{"text": prompt}]},
             "contents": [{"role": "user", "parts": [{"text": text}]}],
             "generationConfig": {"responseMimeType": "application/json"}}
@@ -253,7 +253,25 @@ def chat():
                        (session["user_id"], sender, text))
         db.commit()
     return redirect(url_for("employee") + "#chat")
-
+@app.route("/translate", methods=["POST"])
+@login_required("manager")
+def translate():
+    text = request.form["text"][:1000]
+    body = {"contents": [{"parts": [{"text":
+        "Translate this Tamil, Tanglish or English speech into simple English. "
+        "Reply with only the translation:\n" + text}]}]}
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    try:
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json",
+                     "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            parts = json.load(r)["candidates"][0]["content"]["parts"]
+        return {"text": "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()}
+    except (OSError, ValueError, KeyError, IndexError):
+        return {"text": text}
 
 init_db()
 if __name__ == "__main__":

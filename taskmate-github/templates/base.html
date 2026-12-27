@@ -4,16 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TaskMate AI</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
 </head>
 <body>
   <header>
-    <strong>TaskMate AI</strong>
+    <a class="logo" href="{{ url_for('home') }}"><span class="mark"><i></i><i></i><i></i></span>TaskMate AI</a>
     {% if session.get('role') %}
     <form method="post" action="{{ url_for('logout') }}">
       <input type="hidden" name="token" value="{{ token }}">
       <span>{{ session['name'] }}</span> <button>Log out</button>
     </form>
+    {% else %}
+    <nav>
+      <a class="pill alt" href="{{ url_for('login', role='manager') }}">Manager</a>
+      <a class="pill" href="{{ url_for('login', role='employee') }}">Employee</a>
+    </nav>
     {% endif %}
   </header>
   <main>
