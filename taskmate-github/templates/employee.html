@@ -48,7 +48,7 @@
 <section class="tm-chat" id="chat">
   <h2>Ask TaskMate</h2>
   <div class="messages" id="messages">
-    {% for c in chats %}<div class="msg {{ c.sender }}"><span class="text">{{ c.message }}</span>{% if c.sender == 'bot' %}<br><button type="button" class="pdf-btn">📄 Download PDF</button>{% endif %}</div>
+    {% for c in chats %}<div class="msg {{ c.sender }}"><span class="text">{{ c.message }}</span>{% if c.sender == 'bot' and not loop.last and ('pdf' in loop.nextitem.message|lower or 'பிடிஎஃப்' in loop.nextitem.message) %}<br><button type="button" class="pdf-btn">📄 Download PDF</button>{% endif %}</div>
     {% else %}<div class="msg bot">வணக்கம்! Hello! Enna help venum?</div>
     {% endfor %}
   </div>
