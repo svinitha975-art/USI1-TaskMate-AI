@@ -19,6 +19,13 @@ A web-based task management app with an AI assistant. A manager assigns tasks, a
 ![AI chatbot](screenshots/chatbot.png)
 
 ## Features
+## Demo login
+
+| Role | Username | Password |
+|---|---|---|
+| Manager | manager | YOUR_PASSWORD |
+| Employee | priya | YOUR_PASSWORD |
+| Employee | arun | YOUR_PASSWORD |
 
 **Manager**
 - Assign tasks with title, details, employee and deadline
